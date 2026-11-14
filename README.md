@@ -6,6 +6,8 @@ Ela usa **RAG** (*Retrieval-Augmented Generation*): primeiro busca os trechos do
 
 Projeto de estudo: código simples, sem banco vetorial e sem frameworks de IA, para deixar cada etapa visível.
 
+**Demo online:** <https://assistente-loja-rag.onrender.com> (plano gratuito do Render: se o site estiver parado, a primeira pergunta pode levar de 30 a 60 segundos).
+
 ## Sumário
 
 - [Como funciona](#como-funciona)
@@ -167,6 +169,8 @@ npm run dev         # agora http://localhost:3000 abre o chat
 ## Deploy (sugestão)
 
 Sugestão: **[Render](https://render.com)**, num *Web Service* gratuito ligado a este repositório do GitHub. Um serviço só roda a API e entrega o chat, sem CORS.
+
+Versão publicada: <https://assistente-loja-rag.onrender.com>
 
 1. No Render: **New → Web Service** e escolha o repositório.
 2. Preencha:
