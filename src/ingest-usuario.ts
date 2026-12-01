@@ -1,7 +1,8 @@
 // Ingestão dos arquivos enviados pelas contas. É o mesmo caminho da demo
 // (extrair -> mascarar -> quebrar -> embedar), só que lendo e gravando no banco:
 //   arquivos.conteudo (raw)  ->  chunks.texto + chunks.embedding (processed + index)
-import { pool, query } from "./db.js";
+import { query, transacao } from "./db.js";
+import { invalidarIndiceUsuario } from "./indice-usuario.js";
 import { chunkText } from "./chunk.js";
 import { embedDocuments } from "./embeddings.js";
 import { ErroArquivo, extractText } from "./extract.js";
@@ -93,9 +94,7 @@ async function gravarChunks(
   pedacos: string[],
   vetores: number[][],
 ): Promise<void> {
-  const cliente = await pool.connect(); // transação precisa da MESMA conexão
-  try {
-    await cliente.query("BEGIN");
+  await transacao(async (cliente) => {
     await cliente.query("DELETE FROM chunks WHERE arquivo_id = $1", [arquivoId]);
     for (let i = 0; i < pedacos.length; i++) {
       await cliente.query(
@@ -104,11 +103,7 @@ async function gravarChunks(
       );
     }
     await cliente.query("UPDATE arquivos SET status = 'pronto', erro = NULL WHERE id = $1", [arquivoId]);
-    await cliente.query("COMMIT");
-  } catch (err) {
-    await cliente.query("ROLLBACK");
-    throw err;
-  } finally {
-    cliente.release(); // devolve a conexão ao Pool
-  }
+  });
+  // O índice em cache da conta ficou velho: a próxima pergunta recarrega do banco.
+  invalidarIndiceUsuario(usuarioId);
 }

@@ -23,3 +23,21 @@ export async function query<T extends pg.QueryResultRow>(
   const result = await pool.query<T>(sql, params);
   return result.rows;
 }
+
+// Executa `fn` numa TRANSAÇÃO: ou tudo que ela gravar entra, ou nada entra.
+// A transação precisa da MESMA conexão do começo ao fim, por isso `fn` recebe
+// um cliente próprio em vez de usar query().
+export async function transacao<T>(fn: (cliente: pg.PoolClient) => Promise<T>): Promise<T> {
+  const cliente = await pool.connect();
+  try {
+    await cliente.query("BEGIN");
+    const resultado = await fn(cliente);
+    await cliente.query("COMMIT");
+    return resultado;
+  } catch (err) {
+    await cliente.query("ROLLBACK");
+    throw err;
+  } finally {
+    cliente.release(); // devolve a conexão ao Pool
+  }
+}
