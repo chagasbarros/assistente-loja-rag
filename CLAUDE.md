@@ -77,7 +77,15 @@ src/
   chunk.ts        chunkText()
   pii.ts          maskPii()
   retry.ts        withRetry() e ModelError
-  ingest.ts       raw/ -> processed/
+  extract.ts      extractText() por extensão (.md .txt .csv .json .pdf), nomeSeguro(), ErroArquivo
+  ingest.ts       demo: raw/ -> processed/
+  ingest-usuario.ts  contas: arquivos.conteudo -> chunks (fila em memória, um arquivo por vez)
+  limites.ts      limites de upload
+  auth.ts         código de login e token: funções puras
+  email.ts        envio do código pelo Resend
+  erros.ts        ErroHttp(status, mensagem)
+  rotas/auth.ts      /api/auth/*, /api/eu, exigirLogin, usuarioDa
+  rotas/arquivos.ts  POST/GET/DELETE /api/arquivos
   embeddings.ts   embedDocuments(), embedQuery()
   store.ts        saveIndex(), loadIndex(), search()
   build-index.ts  processed/ -> index/
@@ -86,7 +94,8 @@ src/
   server.ts       Fastify: POST /perguntar, GET /saude
   eval.ts         avaliação
 tests/
-  chunk.test.ts  pii.test.ts
+  chunk.test.ts  pii.test.ts  auth.test.ts  extract.test.ts
+  fixtures/politica.pdf   PDF fictício (binário no .gitattributes)
 web/
   index.html      página do chat
   vite.config.ts  proxy para a API em desenvolvimento
@@ -94,7 +103,7 @@ web/
   src/style.css
 ```
 
-Arquivos previstos para as próximas fases (ver plano): `src/auth.ts`, `src/email.ts` (12); `src/extract.ts`, `src/limites.ts`, `src/ingest-usuario.ts` (13); `src/rotas/{auth,arquivos,conversas}.ts` (12 a 14); `web/entrar.html`, `web/app.html`, `web/src/{comum,demo,entrar,app}.ts` (15).
+Arquivos previstos para as próximas fases (ver plano): `src/rotas/conversas.ts` (14); `web/entrar.html`, `web/app.html`, `web/src/{comum,demo,entrar,app}.ts` (15).
 
 O frontend não importa nada de `src/`: conhece só o contrato da API (o tipo `Answer` é duplicado em `web/src/main.ts`).
 
@@ -166,7 +175,9 @@ result.embeddings?.map((e) => e.values ?? []);
 
 **`pii.ts`**: `maskPii(text)` troca CPF (com ou sem pontuação) por `[CPF]`, e-mail por `[EMAIL]` e telefone brasileiro por `[TELEFONE]`. É um ponto de partida por regex; comente essa limitação no código.
 
-**`ingest.ts`**: lê cada arquivo de `raw/` e extrai texto por extensão: `.md`/`.txt` como estão; `.csv` com colunas `pergunta,resposta` vira `Pergunta: ...\nResposta: ...`; `.json` (lista de tickets com `assunto` e `resolucao`) vira `Ticket: ...\nResolução: ...`. Formato desconhecido lança erro. Aplica `maskPii`, quebra com `chunkText` e grava `processed/chunks.jsonl` (um `Chunk` por linha). Imprime "N arquivos -> M chunks".
+**`extract.ts`** (usado pela demo e pelas contas): `extractText(nome, conteudo: Buffer)` por extensão: `.md`/`.txt` como estão (sem BOM); `.csv` com colunas `pergunta,resposta` vira `Pergunta: ...\nResposta: ...` e qualquer outro CSV vira `coluna: valor` por linha; `.json` (lista de tickets com `assunto` e `resolucao`) vira `Ticket: ...\nResolução: ...` e outra lista de objetos vira `chave: valor`; `.pdf` via `unpdf` (sem OCR: PDF escaneado é recusado). Formato desconhecido ou inválido lança `ErroArquivo`, cuja mensagem pode ir para a tela. `nomeSeguro()` limpa o nome enviado, que entra no prompt como `fonte="..."`.
+
+**`ingest.ts`** (demo): lê cada arquivo de `raw/` e extrai o texto com `extractText`. Aplica `maskPii`, quebra com `chunkText` e grava `processed/chunks.jsonl` (um `Chunk` por linha). Imprime "N arquivos -> M chunks".
 
 **`retry.ts`**: `class ModelError extends Error { status?: number }` e `withRetry(fn, attempts = 4)`. Descobre o status HTTP do erro de forma tolerante (campos `status`, `statusCode`, `code` numéricos, ou um código no `message`). Refaz em 429/500/503 com espera de 1 s, 2 s, 4 s mais variação aleatória de até 500 ms, **exceto** 429 de cota diária (`isDailyQuota()`), que falha na hora. Ao desistir, lança `ModelError` com o status e o erro original em `cause`.
 
@@ -256,7 +267,7 @@ Cada fase termina com `npm run typecheck` sem erros e o critério "Pronto quando
 
 11. **Banco.** `db/schema.sql` (usuarios, codigos_login, sessoes, arquivos, chunks, conversas, mensagens), `src/db.ts`, `src/migrate.ts`. *Pronto quando:* `npm run db:migrate` cria as tabelas no Supabase. **Concluída** (PR #1).
 12. **Login por código.** `email.ts` (Resend via `fetch`), `auth.ts` (`gerarCodigo`, `gerarToken`, `hashSegredo`, `hashesIguais`, `situacaoCodigo` puras e testadas), `erros.ts` (`ErroHttp`), `rotas/auth.ts`. Rotas `POST /api/auth/codigo` (sempre `{ ok: true }`; 1 código/min e 5/hora por e-mail), `POST /api/auth/entrar` (código vale 10 min, máx. 5 tentativas; cria a conta e a sessão de 30 dias; cookie `sessao` `httpOnly`, `sameSite=lax`, `secure` em produção), `POST /api/auth/sair`, `GET /api/eu`; hook `exigirLogin`. *Pronto quando:* o fluxo funciona com `curl`, código errado 5 vezes bloqueia, código expirado é recusado e nenhum e-mail aparece no log. **Concluída** (PR #2).
-13. **Upload e ingestão por conta.** `extract.ts` (sai do `ingest.ts`, assíncrono, com `.pdf`), `limites.ts`, `ingest-usuario.ts` (`extractText` → `maskPii` → `chunkText` → `embedDocuments`). Rotas `POST /api/arquivos` (multipart, 202 e processamento em segundo plano; na subida, `processando` vira `erro`), `GET /api/arquivos`, `DELETE /api/arquivos/:id`. *Pronto quando:* .md e .pdf chegam a `pronto`, chunks sem CPF/e-mail, 3 MB recebe 413 e outra conta não enxerga os arquivos.
+13. **Upload e ingestão por conta.** `extract.ts` (sai do `ingest.ts`, assíncrono, com `.pdf`), `limites.ts`, `ingest-usuario.ts` (`extractText` → `maskPii` → `chunkText` → `embedDocuments`). Rotas `POST /api/arquivos` (multipart, 202 e processamento em segundo plano; na subida, `processando` vira `erro`), `GET /api/arquivos`, `DELETE /api/arquivos/:id`. *Pronto quando:* .md e .pdf chegam a `pronto`, chunks sem CPF/e-mail, 3 MB recebe 413 e outra conta não enxerga os arquivos. **Concluída** (PR #3). Status: 202 aceito, 409 nome repetido ou 20 arquivos, 413 acima de 2 MB ou de 10 MB na conta, 415 formato não aceito. Arquivos com `erro` contam no uso da conta até serem apagados.
 14. **Chat por conta e histórico.** `carregarIndiceUsuario()` no `store.ts` (cache em `Map`, invalidado no upload/remoção); `ask()` recebe o índice. Rotas `POST /api/conversas/:id?/perguntar` (409 sem arquivos prontos), `GET /api/conversas`, `GET /api/conversas/:id`, `DELETE /api/conversas/:id`. *Pronto quando:* duas contas recebem respostas só dos próprios arquivos e o histórico volta após recarregar.
 15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona.
 16. **README, deploy e SSL.** README com Supabase e Resend, `db:migrate` no `build`, variáveis no painel do Render, SSL validado. *Pronto quando:* em modo produção local o fluxo completo funciona em `localhost:3000` e `npm run eval` continua 10/10 na demo.

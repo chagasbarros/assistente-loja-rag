@@ -5,11 +5,15 @@ import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import fastifyCookie from "@fastify/cookie";
+import fastifyMultipart from "@fastify/multipart";
 import { z, ZodError } from "zod";
 import { ask } from "./rag.js";
 import { ModelError } from "./retry.js";
 import { ErroHttp } from "./erros.js";
 import { rotasAuth } from "./rotas/auth.js";
+import { rotasArquivos } from "./rotas/arquivos.js";
+import { marcarInterrompidos } from "./ingest-usuario.js";
+import { MAX_BYTES_ARQUIVO } from "./limites.js";
 
 const app = Fastify({ logger: true }); // o Fastify loga método, URL e status, nunca o corpo
 
@@ -31,6 +35,15 @@ await app.register(fastifyCookie);
 // Login por código. Chamado direto (sem app.register) para o exigirLogin e o
 // request.usuario valerem em todas as rotas, inclusive as das próximas fases.
 await rotasAuth(app);
+
+// Upload: um arquivo por requisição, até MAX_BYTES_ARQUIVO. Passou disso, o
+// toBuffer() lança erro e a rota responde 413 (sem ler o resto para a memória).
+await app.register(fastifyMultipart, { limits: { fileSize: MAX_BYTES_ARQUIVO, files: 1, fields: 0 } });
+await rotasArquivos(app);
+
+// Arquivos que estavam na fila quando o servidor parou não são retomados.
+const interrompidos = await marcarInterrompidos();
+if (interrompidos > 0) app.log.warn({ interrompidos }, "arquivos marcados como erro na subida");
 
 const PerguntaSchema = z.object({
   pergunta: z.string().trim().min(3).max(500),
