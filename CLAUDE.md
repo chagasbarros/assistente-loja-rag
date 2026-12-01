@@ -2,6 +2,8 @@
 
 API em Node/TypeScript que responde perguntas de clientes de uma loja fictícia usando **só** os documentos da loja. Os documentos ficam em um data lake em camadas, a busca é feita com RAG (embeddings + similaridade) e a resposta é gerada pela API do Gemini.
 
+**Evolução em andamento (fases 11 a 16):** o projeto está virando um SaaS para lojistas. Uma landing page vende o assistente; o lojista entra com o e-mail (código de 6 dígitos enviado por e-mail, sem senha), sobe os documentos da própria loja e conversa com um assistente que usa **só os documentos da conta dele**, com histórico salvo no Postgres do Supabase. A loja fictícia de `datalake/` continua como **demo pública** (sem login) na landing e como base do `npm run eval`.
+
 Este é um **projeto de estudo de nível júnior**. Regras de colaboração:
 
 - Responda e comente o código em português.
@@ -18,10 +20,14 @@ Este é um **projeto de estudo de nível júnior**. Regras de colaboração:
 | API HTTP | Fastify (logger pino embutido) + `@fastify/static` para servir o build do frontend |
 | Validação | zod |
 | IA (texto e embeddings) | `@google/genai` (SDK oficial do Gemini) |
-| Vetores | Arquivo JSON + similaridade de cosseno (sem banco vetorial) |
-| Data lake | Pastas locais em `datalake/` |
-| CSV | `csv-parse` |
-| Testes | vitest (só funções puras: chunking e mascaramento) |
+| Banco | Postgres no **Supabase** (usado só como banco), cliente `pg` com SQL à mão, sem ORM. Esquema em `db/schema.sql` |
+| Vetores | Demo: arquivo JSON. Contas: coluna `real[]` no Postgres. Em ambos, cosseno em memória com `search()` (sem pgvector) |
+| Data lake | Demo: pastas locais em `datalake/`. Contas: tabelas `arquivos` (raw) e `chunks` (processed + index) |
+| Login e sessão | Código por e-mail + cookie `httpOnly` com `@fastify/cookie` (fase 12) |
+| E-mail | Resend via `fetch` na API HTTP, sem SDK (fase 12) |
+| Upload | `@fastify/multipart` (fase 13) |
+| CSV / PDF | `csv-parse` / `unpdf` (fase 13) |
+| Testes | vitest (só funções puras: chunking, mascaramento, código de login, extração de texto) |
 | Frontend | Vite + TypeScript puro, sem framework, em `web/` (com `package.json` e `tsconfig.json` próprios) |
 
 `tsconfig.json`: `target ES2022`, `module NodeNext`, `moduleResolution NodeNext`, `strict true`, `esModuleInterop true`, `skipLibCheck true`, `outDir dist`, `include ["src"]`.
@@ -34,6 +40,7 @@ npm run ingest      # tsx src/ingest.ts           raw/ -> processed/chunks.jsonl
 npm run index       # tsx --env-file=.env src/build-index.ts   processed/ -> index/index.json
 npm run dev         # tsx --env-file=.env src/server.ts        API em localhost:3000
 npm run eval        # tsx --env-file=.env src/eval.ts          roda eval/perguntas.json
+npm run db:migrate  # tsx --env-file=.env src/migrate.ts       cria/confere as tabelas (db/schema.sql)
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 npm run web:dev     # Vite em localhost:5173 (proxy de /perguntar e /saude para :3000)
@@ -55,9 +62,13 @@ datalake/
   raw/          originais, NUNCA editar nem apagar
   processed/    chunks.jsonl: texto limpo, sem dados pessoais
   index/        index.json: embeddings (recriável, fora do Git)
+db/
+  schema.sql      tabelas (IF NOT EXISTS + RLS); rodado por npm run db:migrate
 eval/
   perguntas.json
 src/
+  db.ts           Pool do pg + query() parametrizada
+  migrate.ts      executa db/schema.sql
   types.ts        interface Chunk
   chunk.ts        chunkText()
   pii.ts          maskPii()
@@ -79,17 +90,27 @@ web/
   src/style.css
 ```
 
+Arquivos previstos para as próximas fases (ver plano): `src/auth.ts`, `src/email.ts` (12); `src/extract.ts`, `src/limites.ts`, `src/ingest-usuario.ts` (13); `src/rotas/{auth,arquivos,conversas}.ts` (12 a 14); `web/entrar.html`, `web/app.html`, `web/src/{comum,demo,entrar,app}.ts` (15).
+
 O frontend não importa nada de `src/`: conhece só o contrato da API (o tipo `Answer` é duplicado em `web/src/main.ts`).
 
 Só `llm.ts` e `embeddings.ts` falam com o Gemini. Mantenha assim: trocar de provedor deve exigir mexer só nesses dois arquivos.
 
 ## Regras que nunca podem ser quebradas
 
-1. **Segredos:** a chave fica só em `.env` (`GEMINI_API_KEY`). Nunca leia, imprima, logue ou faça commit do `.env`. `.gitignore` deve ter `node_modules`, `dist`, `.env`, `datalake/index`. Crie `.env.example` com `GEMINI_API_KEY=cole-sua-chave-aqui` e `GEMINI_MODEL=gemini-3.5-flash-lite`.
-2. **Data lake:** `raw/` é somente leitura. Todo tratamento gera arquivos novos em `processed/`.
-3. **Dados pessoais:** `maskPii()` roda na ingestão (antes de gravar em `processed/`) e na pergunta do usuário (antes de embedar e de enviar ao Gemini). No plano gratuito, o Google pode usar o conteúdo enviado para melhorar seus produtos: use só dados fictícios.
-4. **Logs:** nunca logar o texto cru da pergunta. Logar só tokens, arquivos-fonte usados e status.
-5. **Chamadas à API:** toda chamada ao Gemini passa por `withRetry()`.
+1. **Segredos:** os segredos ficam só em `.env` (`GEMINI_API_KEY`, `DATABASE_URL` e, nas próximas fases, `RESEND_API_KEY` e `CODIGO_SEGREDO`). Nunca leia, imprima, logue ou faça commit do `.env`. `.gitignore` deve ter `node_modules`, `dist`, `.env`, `datalake/index`. O `.env.example` lista todas as variáveis com valores de exemplo.
+2. **Data lake:** `datalake/raw/` é somente leitura. Todo tratamento gera arquivos novos em `processed/`. Nas contas, o `conteudo` da tabela `arquivos` nunca é alterado; o **dono pode apagar** o próprio arquivo (LGPD), e os chunks dele saem junto (`ON DELETE CASCADE`).
+3. **Dados pessoais:** `maskPii()` roda na ingestão (antes de gravar em `processed/` ou na tabela `chunks`) e na pergunta do usuário (antes de embedar, de enviar ao Gemini e de gravar no histórico). No plano gratuito, o Google pode usar o conteúdo enviado para melhorar seus produtos: use só dados fictícios. Landing e tela de upload avisam "não envie dados pessoais de clientes"; uso com lojistas reais exige o plano pago do Gemini.
+4. **Logs:** nunca logar o texto cru da pergunta, nem e-mail, código de login, token de sessão ou a `DATABASE_URL`. Logar só tokens, arquivos-fonte usados e status. Exceção única: em desenvolvimento, sem `RESEND_API_KEY`, o código de login é impresso no terminal com aviso.
+5. **Chamadas à API:** toda chamada ao Gemini (e ao Resend) passa por `withRetry()`.
+6. **Banco:** todo SQL usa parâmetros (`$1`, `$2`...), nunca valores concatenados na string. Toda consulta a dados de conta filtra por `usuario_id` da sessão: uma conta nunca vê arquivos, chunks ou conversas de outra. Códigos de login e tokens de sessão são guardados só como hash.
+
+## Banco (Supabase)
+
+- Conexão pela string do **Session pooler** (painel > Connect). A conexão direta do plano gratuito é só IPv6 e não funciona no Render.
+- **RLS ligado em todas as tabelas, sem políticas.** O Supabase expõe o schema `public` numa API REST automática (Data API); sem políticas, ela não lê nada. O backend conecta como dono das tabelas e não é afetado. Toda tabela nova ganha `ENABLE ROW LEVEL SECURITY` no `schema.sql`.
+- Mudança de esquema = editar `db/schema.sql` de forma que rodar de novo não quebre (`IF NOT EXISTS`) e rodar `npm run db:migrate`.
+- Pendente antes do deploy (fase 16): SSL com validação do certificado do Supabase.
 
 ## API do Gemini (confirmada na documentação oficial em 2/11/2026)
 
@@ -223,8 +244,21 @@ Cada fase termina com `npm run typecheck` sem erros e o critério "Pronto quando
 
     > **Decisão (14/11/2026):** deploy sugerido no Render (Web Service), não na Vercel. A arquitetura é um servidor que fica de pé: Fastify com `listen` na `PORT`, índice carregado uma vez na subida (`rag.ts`) e lido do disco gerado no build, chamada ao Gemini que pode levar até 60 s (`timeout_ms`) mais as esperas do `withRetry`, e API + chat no mesmo processo (mesma origem, sem CORS). A Vercel roda o backend como funções serverless: o índice seria recarregado a cada cold start, o `index.json` precisaria ser incluído no pacote da função, há limite de duração por função conforme o plano e seria preciso configuração própria da plataforma. No Render, o que roda em produção é o mesmo `npm ci && npm run build` / `npm start` do modo produção local, e os mesmos comandos servem no Railway. Custo aceito: no plano gratuito o serviço dorme após ~15 min sem acesso e a primeira pergunta depois disso leva de 30 a 60 s.
 
+### Fases do SaaS para lojistas
+
+> **Decisão (30/11/2026):** SaaS com várias contas (cada lojista com o próprio data lake), Postgres do Supabase (o disco do Render gratuito é efêmero: arquivos e SQLite sumiriam a cada deploy), e-mail pelo Resend, formatos de upload atuais + PDF. Cada fase em branch própria com PR.
+
+**Limites de upload** (constantes em `src/limites.ts`): **2 MB** por arquivo; **300 mil caracteres** de texto extraído por arquivo (~170 chunks, ~11 chamadas de embedding); **20 arquivos e 10 MB** por conta (~1.000 chunks, busca em memória ainda instantânea). O gargalo real é a cota gratuita de embeddings.
+
+11. **Banco.** `db/schema.sql` (usuarios, codigos_login, sessoes, arquivos, chunks, conversas, mensagens), `src/db.ts`, `src/migrate.ts`. *Pronto quando:* `npm run db:migrate` cria as tabelas no Supabase. **Concluída** (PR #1).
+12. **Login por código.** `email.ts` (Resend via `fetch`), `auth.ts` (`gerarCodigo`, `hashSegredo`, `codigoValido` puras e testadas). Rotas `POST /api/auth/codigo` (sempre `{ ok: true }`; 1 código/min e 5/hora por e-mail), `POST /api/auth/entrar` (código vale 10 min, máx. 5 tentativas; cria a conta e a sessão de 30 dias; cookie `sessao` `httpOnly`, `sameSite=lax`, `secure` em produção), `POST /api/auth/sair`, `GET /api/eu`; hook `exigirLogin`. *Pronto quando:* o fluxo funciona com `curl`, código errado 5 vezes bloqueia, código expirado é recusado e nenhum e-mail aparece no log.
+13. **Upload e ingestão por conta.** `extract.ts` (sai do `ingest.ts`, assíncrono, com `.pdf`), `limites.ts`, `ingest-usuario.ts` (`extractText` → `maskPii` → `chunkText` → `embedDocuments`). Rotas `POST /api/arquivos` (multipart, 202 e processamento em segundo plano; na subida, `processando` vira `erro`), `GET /api/arquivos`, `DELETE /api/arquivos/:id`. *Pronto quando:* .md e .pdf chegam a `pronto`, chunks sem CPF/e-mail, 3 MB recebe 413 e outra conta não enxerga os arquivos.
+14. **Chat por conta e histórico.** `carregarIndiceUsuario()` no `store.ts` (cache em `Map`, invalidado no upload/remoção); `ask()` recebe o índice. Rotas `POST /api/conversas/:id?/perguntar` (409 sem arquivos prontos), `GET /api/conversas`, `GET /api/conversas/:id`, `DELETE /api/conversas/:id`. *Pronto quando:* duas contas recebem respostas só dos próprios arquivos e o histórico volta após recarregar.
+15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona.
+16. **README, deploy e SSL.** README com Supabase e Resend, `db:migrate` no `build`, variáveis no painel do Render, SSL validado. *Pronto quando:* em modo produção local o fluxo completo funciona em `localhost:3000` e `npm run eval` continua 10/10 na demo.
+
 Se uma pergunta da avaliação falhar, investigue nesta ordem: o chunk certo veio no top-4 (`fontes`)? Ajustar chunk, sobreposição e `k`. Ajustar o system prompt. Só então testar outro modelo.
 
 ## Fora do escopo (bônus, só se eu pedir)
 
-Streaming com SSE, histórico de conversa (`previous_interaction_id`), context caching, `POST /ingestao`, pgvector/MinIO/S3, filtro por metadados, `@fastify/rate-limit`, Docker, Gemini como juiz na avaliação.
+Streaming com SSE, enviar as mensagens anteriores ao modelo (`previous_interaction_id`; o histórico é só salvo e exibido), context caching, pgvector/MinIO/S3/Supabase Storage, Supabase Auth, filtro por metadados, `@fastify/rate-limit`, Docker, Gemini como juiz na avaliação, fila de processamento, pagamento real, domínio próprio no Resend, widget para embutir o chat no site da loja.
