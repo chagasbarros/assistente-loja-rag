@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar · Assistente da Loja</title>
+  </head>
+  <body class="pagina-entrar">
+    <main class="entrar">
+      <a href="/" class="marca">Assistente da Loja</a>
+
+      <div class="cartao entrar-cartao">
+        <!-- Etapa 1: e-mail -->
+        <form id="form-email" novalidate>
+          <h1>Entrar ou criar conta</h1>
+          <p class="secao-texto">Enviamos um código de 6 dígitos para o seu e-mail. Não precisa de senha.</p>
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="voce@sualoja.com.br" />
+          <p id="aviso-email" class="aviso" role="alert"></p>
+          <button id="enviar-email" type="submit" class="botao botao-primario botao-largo">Receber código</button>
+        </form>
+
+        <!-- Etapa 2: código (escondida até o e-mail ser enviado) -->
+        <form id="form-codigo" hidden novalidate>
+          <h1>Digite o código</h1>
+          <p class="secao-texto">
+            Enviamos um código para <strong id="email-enviado"></strong>. Ele vale por 10 minutos.
+          </p>
+          <label for="codigo">Código de 6 dígitos</label>
+          <input
+            id="codigo"
+            class="campo-codigo"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            pattern="[0-9]{6}"
+            required
+            placeholder="000000"
+          />
+          <p id="aviso-codigo" class="aviso" role="alert"></p>
+          <button id="enviar-codigo" type="submit" class="botao botao-primario botao-largo">Entrar</button>
+          <div class="entrar-links">
+            <button id="reenviar" type="button" class="link">Reenviar código</button>
+            <button id="trocar-email" type="button" class="link">Usar outro e-mail</button>
+          </div>
+        </form>
+      </div>
+
+      <p class="nota">Ao entrar, uma conta é criada automaticamente no primeiro acesso.</p>
+    </main>
+
+    <script type="module" src="/src/entrar.ts"></script>
+  </body>
+</html>
