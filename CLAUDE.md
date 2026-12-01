@@ -45,11 +45,15 @@ npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 npm run web:dev     # Vite em localhost:5173 (proxy de /perguntar e /saude para :3000)
 npm run web:build   # typecheck + build do frontend em web/dist
-npm run build       # produção: web ci + web:build + ingest + tsx src/build-index.ts (chave do ambiente)
+npm run build       # produção: web ci --include=dev + web:build + ingest + tsx src/build-index.ts (chave do ambiente)
 npm start           # produção: tsx src/server.ts (sem --env-file), porta de PORT
 ```
 
 `start` e `build` **não** usam `--env-file`: em produção não existe `.env` e o Node falha com `node: .env: not found`. As variáveis vêm do ambiente (painel do serviço).
+
+Variáveis em produção (Render): `GEMINI_API_KEY`, `GEMINI_MODEL`, `DATABASE_URL`, `CODIGO_SEGREDO` (valor **diferente** do local), `RESEND_API_KEY`, `EMAIL_FROM` e `NODE_ENV=production`. O `NODE_ENV` liga o `secure` do cookie e impede que o código de login vá para o log. Com ele, `npm ci` pula `devDependencies`; por isso o `build` usa `npm --prefix web ci --include=dev` (o `vite` é dev do frontend).
+
+E-mail: o Resend exige remetente de domínio verificado. Sem domínio, `onboarding@resend.dev` só entrega para o e-mail da conta Resend. Domínio do projeto: subdomínio `mail.chagasbarros.com.br` (DKIM, SPF e MX cadastrados no DNS), remetente `nao-responda@mail.chagasbarros.com.br`.
 
 Na primeira vez, instale as dependências do frontend com `npm --prefix web install`.
 
@@ -251,7 +255,7 @@ Cada fase termina com `npm run typecheck` sem erros e o critério "Pronto quando
 **Limites de upload** (constantes em `src/limites.ts`): **2 MB** por arquivo; **300 mil caracteres** de texto extraído por arquivo (~170 chunks, ~11 chamadas de embedding); **20 arquivos e 10 MB** por conta (~1.000 chunks, busca em memória ainda instantânea). O gargalo real é a cota gratuita de embeddings.
 
 11. **Banco.** `db/schema.sql` (usuarios, codigos_login, sessoes, arquivos, chunks, conversas, mensagens), `src/db.ts`, `src/migrate.ts`. *Pronto quando:* `npm run db:migrate` cria as tabelas no Supabase. **Concluída** (PR #1).
-12. **Login por código.** `email.ts` (Resend via `fetch`), `auth.ts` (`gerarCodigo`, `hashSegredo`, `codigoValido` puras e testadas). Rotas `POST /api/auth/codigo` (sempre `{ ok: true }`; 1 código/min e 5/hora por e-mail), `POST /api/auth/entrar` (código vale 10 min, máx. 5 tentativas; cria a conta e a sessão de 30 dias; cookie `sessao` `httpOnly`, `sameSite=lax`, `secure` em produção), `POST /api/auth/sair`, `GET /api/eu`; hook `exigirLogin`. *Pronto quando:* o fluxo funciona com `curl`, código errado 5 vezes bloqueia, código expirado é recusado e nenhum e-mail aparece no log.
+12. **Login por código.** `email.ts` (Resend via `fetch`), `auth.ts` (`gerarCodigo`, `gerarToken`, `hashSegredo`, `hashesIguais`, `situacaoCodigo` puras e testadas), `erros.ts` (`ErroHttp`), `rotas/auth.ts`. Rotas `POST /api/auth/codigo` (sempre `{ ok: true }`; 1 código/min e 5/hora por e-mail), `POST /api/auth/entrar` (código vale 10 min, máx. 5 tentativas; cria a conta e a sessão de 30 dias; cookie `sessao` `httpOnly`, `sameSite=lax`, `secure` em produção), `POST /api/auth/sair`, `GET /api/eu`; hook `exigirLogin`. *Pronto quando:* o fluxo funciona com `curl`, código errado 5 vezes bloqueia, código expirado é recusado e nenhum e-mail aparece no log. **Concluída** (PR #2).
 13. **Upload e ingestão por conta.** `extract.ts` (sai do `ingest.ts`, assíncrono, com `.pdf`), `limites.ts`, `ingest-usuario.ts` (`extractText` → `maskPii` → `chunkText` → `embedDocuments`). Rotas `POST /api/arquivos` (multipart, 202 e processamento em segundo plano; na subida, `processando` vira `erro`), `GET /api/arquivos`, `DELETE /api/arquivos/:id`. *Pronto quando:* .md e .pdf chegam a `pronto`, chunks sem CPF/e-mail, 3 MB recebe 413 e outra conta não enxerga os arquivos.
 14. **Chat por conta e histórico.** `carregarIndiceUsuario()` no `store.ts` (cache em `Map`, invalidado no upload/remoção); `ask()` recebe o índice. Rotas `POST /api/conversas/:id?/perguntar` (409 sem arquivos prontos), `GET /api/conversas`, `GET /api/conversas/:id`, `DELETE /api/conversas/:id`. *Pronto quando:* duas contas recebem respostas só dos próprios arquivos e o histórico volta após recarregar.
 15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona.

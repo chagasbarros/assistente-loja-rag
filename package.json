@@ -12,7 +12,7 @@
     "index": "tsx --env-file=.env src/build-index.ts",
     "dev": "tsx --env-file=.env src/server.ts",
     "start": "tsx src/server.ts",
-    "build": "npm --prefix web ci && npm run web:build && npm run ingest && tsx src/build-index.ts",
+    "build": "npm --prefix web ci --include=dev && npm run web:build && npm run ingest && tsx src/build-index.ts",
     "eval": "tsx --env-file=.env src/eval.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -21,6 +21,7 @@
     "db:migrate": "tsx --env-file=.env src/migrate.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^10.1.10",
     "@google/genai": "^2.32.0",
     "csv-parse": "^7.0.3",
