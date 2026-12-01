@@ -3,36 +3,177 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Assistente da Loja</title>
+    <title>Assistente da Loja: atendimento que responde com as regras da sua loja</title>
+    <meta
+      name="description"
+      content="Envie as políticas da sua loja e tenha um assistente que responde clientes só com base nelas, citando a fonte. Comece grátis."
+    />
   </head>
-  <body>
-    <header class="topo">
-      <h1>Assistente da Loja</h1>
-      <p>Responde só com base nos documentos da loja (dados fictícios).</p>
+  <body class="pagina-landing">
+    <header class="nav">
+      <div class="container nav-interno">
+        <a href="/" class="marca">Assistente da Loja</a>
+        <nav aria-label="Seções da página" class="nav-links">
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#experimente">Experimente</a>
+          <a href="#planos">Planos</a>
+        </nav>
+        <!-- O texto e o destino mudam se já houver sessão (landing.ts). -->
+        <a href="/entrar.html" id="nav-conta" class="botao botao-secundario">Entrar</a>
+      </div>
     </header>
 
-    <!-- aria-live: leitores de tela anunciam as respostas novas -->
-    <main id="mensagens" aria-live="polite">
-      <div class="msg assistente">
-        <p>Olá! Pergunte sobre trocas, frete, garantia, pagamento ou atendimento.</p>
-        <div class="exemplos">
-          <button type="button" class="exemplo">Em quantos dias posso trocar um produto?</button>
-          <button type="button" class="exemplo">Qual o prazo de entrega para o Nordeste?</button>
-          <button type="button" class="exemplo">Quanto custa a garantia estendida?</button>
+    <main>
+      <section class="hero">
+        <div class="container hero-interno">
+          <div>
+            <p class="selo">Atendimento com IA para lojas online</p>
+            <h1>Seu atendimento responde sozinho, só com as regras da sua loja.</h1>
+            <p class="hero-texto">
+              Envie suas políticas de troca, frete e garantia. O assistente responde as dúvidas dos clientes
+              com base nesses documentos, cita a fonte e avisa quando a resposta não está lá, em vez de inventar.
+            </p>
+            <div class="hero-acoes">
+              <a href="/entrar.html" class="botao botao-primario botao-grande">Começar grátis</a>
+              <a href="#experimente" class="botao botao-secundario botao-grande">Ver a demonstração</a>
+            </div>
+            <p class="nota">Sem cartão de crédito. Entre só com o seu e-mail.</p>
+          </div>
+
+          <!-- Exemplo ilustrativo de conversa (texto fixo, não é chamada à API). -->
+          <div class="hero-previa" aria-hidden="true">
+            <div class="msg usuario"><p>Comprei há 20 dias. Ainda posso trocar?</p></div>
+            <div class="msg assistente">
+              <p>Sim. A troca pode ser solicitada em até 30 dias corridos após o recebimento.</p>
+              <p class="fontes">Fonte: politica-troca.md</p>
+            </div>
+            <div class="msg usuario"><p>Vocês têm loja física?</p></div>
+            <div class="msg assistente"><p>Não encontrei essa informação nos documentos da loja.</p></div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section id="como-funciona" class="secao">
+        <div class="container">
+          <h2>Como funciona</h2>
+          <ol class="passos">
+            <li class="cartao">
+              <span class="passo-numero">1</span>
+              <h3>Envie seus documentos</h3>
+              <p>Políticas, FAQ e manuais em .md, .txt, .csv, .json ou .pdf. Sem formatar nada.</p>
+            </li>
+            <li class="cartao">
+              <span class="passo-numero">2</span>
+              <h3>O assistente aprende</h3>
+              <p>Os textos são divididos em trechos e indexados para busca. Leva alguns segundos por arquivo.</p>
+            </li>
+            <li class="cartao">
+              <span class="passo-numero">3</span>
+              <h3>Pergunte como um cliente</h3>
+              <p>As respostas usam só os seus documentos e mostram de qual arquivo veio a informação.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="secao secao-alternada">
+        <div class="container">
+          <h2>Por que usar</h2>
+          <div class="grade-beneficios">
+            <div class="cartao">
+              <h3>Não inventa respostas</h3>
+              <p>Se a informação não está nos seus documentos, ele diz que não encontrou.</p>
+            </div>
+            <div class="cartao">
+              <h3>Mostra a fonte</h3>
+              <p>Cada resposta indica o arquivo usado, para você conferir em segundos.</p>
+            </div>
+            <div class="cartao">
+              <h3>Cuida de dados pessoais</h3>
+              <p>CPF, e-mail e telefone são mascarados antes de qualquer processamento.</p>
+            </div>
+            <div class="cartao">
+              <h3>Histórico salvo</h3>
+              <p>As conversas ficam guardadas na sua conta para você revisar depois.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="experimente" class="secao">
+        <div class="container container-estreito">
+          <h2>Experimente agora</h2>
+          <p class="secao-texto">
+            Esta demonstração usa os documentos de uma <strong>loja fictícia</strong>. Pergunte sobre trocas,
+            frete, garantia, pagamento ou atendimento.
+          </p>
+
+          <div class="chat chat-demo">
+            <!-- aria-live: leitores de tela anunciam as respostas novas -->
+            <div id="demo-mensagens" class="chat-mensagens" aria-live="polite">
+              <div class="msg assistente">
+                <p>Olá! Faça uma pergunta ou escolha um exemplo:</p>
+                <div class="exemplos">
+                  <button type="button" class="exemplo">Em quantos dias posso trocar um produto?</button>
+                  <button type="button" class="exemplo">Qual o prazo de entrega para o Nordeste?</button>
+                  <button type="button" class="exemplo">Vocês vendem gift card?</button>
+                </div>
+              </div>
+            </div>
+
+            <form id="demo-formulario" class="formulario">
+              <label for="demo-pergunta" class="oculto">Sua pergunta</label>
+              <textarea id="demo-pergunta" rows="2" maxlength="500" placeholder="Digite sua pergunta…"></textarea>
+              <div class="rodape-form">
+                <span id="demo-aviso" class="aviso" role="alert"></span>
+                <span id="demo-contador" class="contador">0/500</span>
+                <button id="demo-enviar" type="submit" class="botao botao-primario">Enviar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="planos" class="secao secao-alternada">
+        <div class="container">
+          <h2>Planos</h2>
+          <div class="grade-planos">
+            <div class="cartao plano plano-destaque">
+              <h3>Grátis</h3>
+              <p class="plano-preco">R$ 0</p>
+              <ul>
+                <li>Até 20 documentos (10 MB no total)</li>
+                <li>Arquivos de até 2 MB: .md, .txt, .csv, .json e .pdf</li>
+                <li>Perguntas com fonte citada</li>
+                <li>Histórico de conversas</li>
+              </ul>
+              <a href="/entrar.html" class="botao botao-primario">Começar grátis</a>
+            </div>
+            <div class="cartao plano">
+              <h3>Pro</h3>
+              <p class="plano-preco">Em breve</p>
+              <ul>
+                <li>Mais documentos e arquivos maiores</li>
+                <li>Chat para colocar no site da sua loja</li>
+                <li>E-mails com o domínio da sua loja</li>
+              </ul>
+              <button type="button" class="botao botao-secundario" disabled>Em breve</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <form id="formulario" class="formulario">
-      <label for="pergunta" class="oculto">Sua pergunta</label>
-      <textarea id="pergunta" rows="2" maxlength="500" placeholder="Digite sua pergunta…"></textarea>
-      <div class="rodape-form">
-        <span id="aviso" class="aviso" role="alert"></span>
-        <span id="contador" class="contador">0/500</span>
-        <button id="enviar" type="submit">Enviar</button>
+    <footer class="rodape">
+      <div class="container">
+        <p>
+          <strong>Versão de demonstração.</strong> Não envie dados pessoais de clientes: os textos são processados pela
+          API do Gemini no plano gratuito, em que o Google pode usar o conteúdo para melhorar seus produtos.
+        </p>
+        <p>Assistente da Loja, projeto de estudo.</p>
       </div>
-    </form>
+    </footer>
 
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/landing.ts"></script>
   </body>
 </html>

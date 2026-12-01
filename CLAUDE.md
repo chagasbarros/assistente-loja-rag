@@ -43,7 +43,7 @@ npm run eval        # tsx --env-file=.env src/eval.ts          roda eval/pergunt
 npm run db:migrate  # tsx --env-file=.env src/migrate.ts       cria/confere as tabelas (db/schema.sql)
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
-npm run web:dev     # Vite em localhost:5173 (proxy de /perguntar e /saude para :3000)
+npm run web:dev     # Vite em localhost:5173 (proxy de /perguntar, /saude e /api para :3000)
 npm run web:build   # typecheck + build do frontend em web/dist
 npm run build       # produção: web ci --include=dev + web:build + ingest + tsx src/build-index.ts (chave do ambiente)
 npm start           # produção: tsx src/server.ts (sem --env-file), porta de PORT
@@ -99,15 +99,19 @@ tests/
   chunk.test.ts  pii.test.ts  auth.test.ts  extract.test.ts
   fixtures/politica.pdf   PDF fictício (binário no .gitattributes)
 web/
-  index.html      página do chat
-  vite.config.ts  proxy para a API em desenvolvimento
-  src/main.ts     fetch + DOM (sem innerHTML com texto do modelo)
-  src/style.css
+  index.html      landing page (com a demo na seção "Experimente")
+  entrar.html     login: e-mail -> código
+  app.html        painel: conversas, chat e Documentos
+  vite.config.ts  multipágina (build.rolldownOptions.input) + proxy para a API em desenvolvimento
+  src/comum.ts    api(), el(), $(), balões, negrito, fontes, campo de pergunta (usado pelas 3 páginas)
+  src/landing.ts  landing (troca "Entrar" por "Abrir meu painel" se houver sessão)
+  src/demo.ts     chat da demo (POST /perguntar)
+  src/entrar.ts   fluxo do código
+  src/app.ts      painel do lojista
+  src/style.css   estilos das 3 páginas (tema claro/escuro)
 ```
 
-Arquivos previstos para as próximas fases (ver plano): `web/entrar.html`, `web/app.html`, `web/src/{comum,demo,entrar,app}.ts` (15).
-
-O frontend não importa nada de `src/`: conhece só o contrato da API (o tipo `Answer` é duplicado em `web/src/main.ts`).
+O frontend não importa nada de `src/`: conhece só o contrato da API (os tipos `Answer`, conversas e arquivos são duplicados em `web/src/comum.ts` e `web/src/app.ts`). Texto do modelo, do usuário ou da API entra na página só por `textContent`, nunca `innerHTML`. Ações de apagar confirmam no próprio botão, sem `confirm()`.
 
 Só `llm.ts` e `embeddings.ts` falam com o Gemini. Mantenha assim: trocar de provedor deve exigir mexer só nesses dois arquivos.
 
@@ -273,7 +277,7 @@ Cada fase termina com `npm run typecheck` sem erros e o critério "Pronto quando
 14. **Chat por conta e histórico.** `carregarIndiceUsuario()` em `indice-usuario.ts` (cache em `Map`, invalidado quando um arquivo fica pronto ou é apagado); `ask()` recebe o índice. Rotas `POST /api/conversas/perguntar` (nova conversa) e `POST /api/conversas/:id/perguntar` (409 sem arquivos prontos; retorna `{ conversaId, pergunta (mascarada), resposta, fontes, uso }`), `GET /api/conversas`, `GET /api/conversas/:id`, `DELETE /api/conversas/:id`. A conversa só é gravada depois da resposta, numa transação. *Pronto quando:* duas contas recebem respostas só dos próprios arquivos e o histórico volta após recarregar. **Concluída** (PR #4).
 
     > **Decisão (1/12/2026):** o índice das contas ficou em `src/indice-usuario.ts`, não no `store.ts`, para os scripts da demo (`eval`, `index`, `build`) não passarem a exigir `DATABASE_URL`.
-15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona.
+15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona. **Concluída** (PR #5).
 16. **README, deploy e SSL.** README com Supabase e Resend, `db:migrate` no `build`, variáveis no painel do Render, SSL validado. *Pronto quando:* em modo produção local o fluxo completo funciona em `localhost:3000` e `npm run eval` continua 10/10 na demo.
 
 Se uma pergunta da avaliação falhar, investigue nesta ordem: o chunk certo veio no top-4 (`fontes`)? Ajustar chunk, sobreposição e `k`. Ajustar o system prompt. Só então testar outro modelo.

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Painel · Assistente da Loja</title>
+  </head>
+  <!-- "carregando" esconde o painel até confirmar a sessão (evita piscar a tela antes de redirecionar). -->
+  <body class="pagina-app carregando">
+    <header class="nav">
+      <div class="nav-interno nav-app">
+        <a href="/" class="marca">Assistente da Loja</a>
+        <div class="nav-conta">
+          <span id="email-usuario" class="nota"></span>
+          <button id="sair" type="button" class="botao botao-secundario">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="app">
+      <aside class="lateral" aria-label="Navegação do painel">
+        <button id="nova-conversa" type="button" class="botao botao-primario botao-largo">+ Nova conversa</button>
+        <button id="ver-documentos" type="button" class="item-lateral">
+          Documentos <span id="contagem-documentos" class="contagem"></span>
+        </button>
+        <h2 class="lateral-titulo">Conversas</h2>
+        <ul id="lista-conversas" class="lista-conversas"></ul>
+        <p id="sem-conversas" class="nota" hidden>Nenhuma conversa ainda.</p>
+      </aside>
+
+      <main class="conteudo">
+        <!-- Vista do chat -->
+        <section id="vista-chat" class="chat chat-app" aria-label="Conversa">
+          <div id="mensagens" class="chat-mensagens" aria-live="polite"></div>
+          <form id="formulario" class="formulario">
+            <label for="pergunta" class="oculto">Sua pergunta</label>
+            <textarea id="pergunta" rows="2" maxlength="500" placeholder="Pergunte como um cliente perguntaria…"></textarea>
+            <div class="rodape-form">
+              <span id="aviso" class="aviso" role="alert"></span>
+              <span id="contador" class="contador">0/500</span>
+              <button id="enviar" type="submit" class="botao botao-primario">Enviar</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Vista dos documentos -->
+        <section id="vista-documentos" class="documentos" hidden aria-labelledby="titulo-documentos">
+          <h1 id="titulo-documentos">Documentos da sua loja</h1>
+          <p class="secao-texto">
+            O assistente responde só com base nestes arquivos. Depois de enviados, eles levam alguns segundos para
+            ficar prontos.
+          </p>
+          <p class="alerta">
+            <strong>Não envie dados pessoais de clientes.</strong> Esta é uma versão de demonstração: os textos são
+            processados pela API do Gemini no plano gratuito, em que o Google pode usar o conteúdo para melhorar seus
+            produtos. CPF, e-mail e telefone são mascarados, mas outros dados não.
+          </p>
+
+          <!-- O label inteiro é clicável e também aceita arrastar e soltar. -->
+          <label id="area-envio" class="area-envio" for="arquivo">
+            <span class="area-envio-titulo">Arraste arquivos aqui ou clique para escolher</span>
+            <span id="texto-limites" class="nota"></span>
+            <input id="arquivo" type="file" multiple accept=".md,.txt,.csv,.json,.pdf" class="oculto" />
+          </label>
+          <ul id="avisos-envio" class="avisos-envio" role="alert"></ul>
+
+          <div class="uso">
+            <span id="texto-uso"></span>
+            <div class="barra" aria-hidden="true"><div id="barra-uso" class="barra-preenchida"></div></div>
+          </div>
+
+          <ul id="lista-arquivos" class="lista-arquivos"></ul>
+          <p id="sem-arquivos" class="nota" hidden>Nenhum documento enviado ainda.</p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>
