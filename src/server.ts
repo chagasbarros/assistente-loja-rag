@@ -18,6 +18,45 @@ import { MAX_BYTES_ARQUIVO } from "./limites.js";
 
 const app = Fastify({ logger: true }); // o Fastify loga método, URL e status, nunca o corpo
 
+// O tratamento de erros vem ANTES de qualquer plugin ou rota: o Fastify fixa o
+// errorHandler de cada rota quando processa a fila de plugins (a cada
+// `await app.register`). Rotas fixadas antes do setErrorHandler ficariam com o
+// handler padrão e responderiam { statusCode, error, message } em vez de { erro }.
+// Todos os erros passam por aqui. O corpo da resposta nunca traz detalhes
+// internos; o log guarda só nome, status e mensagem (sem o erro original,
+// que pode conter dados da requisição).
+app.setErrorHandler((error: unknown, request, reply) => {
+  // Erros "esperados" das rotas: a mensagem já foi escrita para o usuário.
+  if (error instanceof ErroHttp) {
+    return reply.code(error.status).send({ erro: error.message });
+  }
+
+  if (error instanceof ZodError) {
+    return reply.code(400).send({ erro: "Envie { pergunta } com 3 a 500 caracteres." });
+  }
+
+  if (error instanceof ModelError) {
+    request.log.error({ erro: error.name, status: error.status }, error.message);
+    if (error.status === 429) {
+      return reply
+        .code(503)
+        .header("retry-after", "30")
+        .send({ erro: "Muitas requisições. Tente novamente em instantes." });
+    }
+    return reply.code(502).send({ erro: "Falha ao consultar o modelo." });
+  }
+
+  // Erros do próprio Fastify (JSON malformado, content-type errado...) têm statusCode.
+  const statusCode = (error as { statusCode?: unknown }).statusCode;
+  if (typeof statusCode === "number" && statusCode >= 400 && statusCode < 500) {
+    return reply.code(statusCode).send({ erro: "Requisição inválida." });
+  }
+
+  const e = error as { name?: string; message?: string };
+  request.log.error({ erro: e.name }, e.message ?? "erro desconhecido");
+  return reply.code(500).send({ erro: "Erro interno." });
+});
+
 // Caminho absoluto de web/dist, calculado a partir deste arquivo (e não da
 // pasta onde o comando foi rodado). O @fastify/static exige caminho absoluto.
 const WEB_DIST = fileURLToPath(new URL("../web/dist", import.meta.url));
@@ -63,41 +102,6 @@ app.post("/perguntar", async (request) => {
   request.log.info({ tokens: resultado.uso, arquivos }, "pergunta respondida");
 
   return resultado;
-});
-
-// Todos os erros passam por aqui. O corpo da resposta nunca traz detalhes
-// internos; o log guarda só nome, status e mensagem (sem o erro original,
-// que pode conter dados da requisição).
-app.setErrorHandler((error: unknown, request, reply) => {
-  // Erros "esperados" das rotas: a mensagem já foi escrita para o usuário.
-  if (error instanceof ErroHttp) {
-    return reply.code(error.status).send({ erro: error.message });
-  }
-
-  if (error instanceof ZodError) {
-    return reply.code(400).send({ erro: "Envie { pergunta } com 3 a 500 caracteres." });
-  }
-
-  if (error instanceof ModelError) {
-    request.log.error({ erro: error.name, status: error.status }, error.message);
-    if (error.status === 429) {
-      return reply
-        .code(503)
-        .header("retry-after", "30")
-        .send({ erro: "Muitas requisições. Tente novamente em instantes." });
-    }
-    return reply.code(502).send({ erro: "Falha ao consultar o modelo." });
-  }
-
-  // Erros do próprio Fastify (JSON malformado, content-type errado...) têm statusCode.
-  const statusCode = (error as { statusCode?: unknown }).statusCode;
-  if (typeof statusCode === "number" && statusCode >= 400 && statusCode < 500) {
-    return reply.code(statusCode).send({ erro: "Requisição inválida." });
-  }
-
-  const e = error as { name?: string; message?: string };
-  request.log.error({ erro: e.name }, e.message ?? "erro desconhecido");
-  return reply.code(500).send({ erro: "Erro interno." });
 });
 
 // Serviços de hospedagem (Render, Railway...) definem a porta pela variável PORT.
