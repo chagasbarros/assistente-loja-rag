@@ -7,6 +7,7 @@ import { query } from "../db.js";
 import { ErroHttp } from "../erros.js";
 import { nomeSeguro } from "../extract.js";
 import { enfileirar } from "../ingest-usuario.js";
+import { invalidarIndiceUsuario } from "../indice-usuario.js";
 import {
   EXTENSOES_ACEITAS,
   MAX_ARQUIVOS_CONTA,
@@ -122,6 +123,7 @@ export async function rotasArquivos(app: FastifyInstance): Promise<void> {
       usuario.id,
     ]);
     if (apagados.length === 0) throw new ErroHttp(404, "Arquivo não encontrado.");
+    invalidarIndiceUsuario(usuario.id); // os chunks dele saíram do banco
 
     request.log.info({ arquivoId: params.data.id }, "arquivo apagado");
     return { ok: true };

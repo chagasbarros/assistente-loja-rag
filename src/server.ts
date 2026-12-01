@@ -12,6 +12,7 @@ import { ModelError } from "./retry.js";
 import { ErroHttp } from "./erros.js";
 import { rotasAuth } from "./rotas/auth.js";
 import { rotasArquivos } from "./rotas/arquivos.js";
+import { rotasConversas } from "./rotas/conversas.js";
 import { marcarInterrompidos } from "./ingest-usuario.js";
 import { MAX_BYTES_ARQUIVO } from "./limites.js";
 
@@ -40,6 +41,7 @@ await rotasAuth(app);
 // toBuffer() lança erro e a rota responde 413 (sem ler o resto para a memória).
 await app.register(fastifyMultipart, { limits: { fileSize: MAX_BYTES_ARQUIVO, files: 1, fields: 0 } });
 await rotasArquivos(app);
+await rotasConversas(app);
 
 // Arquivos que estavam na fila quando o servidor parou não são retomados.
 const interrompidos = await marcarInterrompidos();
