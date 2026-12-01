@@ -68,10 +68,11 @@ datalake/
   index/        index.json: embeddings (recriável, fora do Git)
 db/
   schema.sql      tabelas (IF NOT EXISTS + RLS); rodado por npm run db:migrate
+  supabase-ca.crt certificado raiz do Supabase (público, vai para o Git)
 eval/
   perguntas.json
 src/
-  db.ts           Pool do pg + query() parametrizada + transacao()
+  db.ts           Pool do pg com TLS validado + query() parametrizada + transacao()
   migrate.ts      executa db/schema.sql
   types.ts        interface Chunk
   chunk.ts        chunkText()
@@ -129,7 +130,8 @@ Só `llm.ts` e `embeddings.ts` falam com o Gemini. Mantenha assim: trocar de pro
 - Conexão pela string do **Session pooler** (painel > Connect). A conexão direta do plano gratuito é só IPv6 e não funciona no Render.
 - **RLS ligado em todas as tabelas, sem políticas.** O Supabase expõe o schema `public` numa API REST automática (Data API); sem políticas, ela não lê nada. O backend conecta como dono das tabelas e não é afetado. Toda tabela nova ganha `ENABLE ROW LEVEL SECURITY` no `schema.sql`.
 - Mudança de esquema = editar `db/schema.sql` de forma que rodar de novo não quebre (`IF NOT EXISTS`) e rodar `npm run db:migrate`.
-- Pendente antes do deploy (fase 16): SSL com validação do certificado do Supabase.
+- **TLS com certificado validado** (`rejectUnauthorized: true`). O Supabase usa autoridade própria ("Supabase Root 2021 CA", válido até 2031), não reconhecida pelo Node; a raiz fica em `db/supabase-ca.crt` (baixada em Project Settings > Database > SSL Configuration). O `db.ts` exige o arquivo e remove `?sslmode=` da URL para valer sempre essa configuração. Até a fase 16 a conexão era sem criptografia.
+- A migração roda no começo do `npm run build`: banco inacessível derruba o deploy logo.
 
 ## API do Gemini (confirmada na documentação oficial em 2/11/2026)
 
@@ -278,7 +280,9 @@ Cada fase termina com `npm run typecheck` sem erros e o critério "Pronto quando
 
     > **Decisão (1/12/2026):** o índice das contas ficou em `src/indice-usuario.ts`, não no `store.ts`, para os scripts da demo (`eval`, `index`, `build`) não passarem a exigir `DATABASE_URL`.
 15. **Frontend.** Vite multipágina: `index.html` vira a landing (proposta, como funciona, benefícios, demo ao vivo, planos ilustrativos sem pagamento, CTA), `entrar.html` (e-mail → código) e `app.html` (conversas, chat, aba Documentos com upload e status). Proxy de `/api` no Vite. *Pronto quando:* `npm run web:build` passa e o fluxo landing → login → upload → pergunta → histórico funciona. **Concluída** (PR #5).
-16. **README, deploy e SSL.** README com Supabase e Resend, `db:migrate` no `build`, variáveis no painel do Render, SSL validado. *Pronto quando:* em modo produção local o fluxo completo funciona em `localhost:3000` e `npm run eval` continua 10/10 na demo.
+16. **README, deploy e SSL.** README com Supabase e Resend, `db:migrate` no `build`, variáveis no painel do Render, SSL validado. *Pronto quando:* em modo produção local o fluxo completo funciona em `localhost:3000` e `npm run eval` continua 10/10 na demo. **Concluída** (PR #6): eval 10/10 em 1/12/2026 (1.674 tokens médios).
+
+    > **Decisão (1/12/2026):** o `app.setErrorHandler` fica logo depois de `Fastify()`, antes de qualquer `register` ou rota. O Fastify fixa o errorHandler de cada rota quando processa a fila de plugins (a cada `await app.register`); na fase 13, o registro do multipart depois de `rotasAuth` deixou as rotas de login com o handler padrão, respondendo `{ statusCode, error, message }` em vez de `{ erro }`.
 
 Se uma pergunta da avaliação falhar, investigue nesta ordem: o chunk certo veio no top-4 (`fontes`)? Ajustar chunk, sobreposição e `k`. Ajustar o system prompt. Só então testar outro modelo.
 

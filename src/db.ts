@@ -2,6 +2,8 @@
 // ele reaproveita conexões em vez de abrir uma nova a cada consulta.
 // Use a string do "Session pooler" (painel > Connect): a conexão direta do
 // plano gratuito é só IPv6 e não funciona no Render.
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const { DATABASE_URL } = process.env;
@@ -9,8 +11,29 @@ if (!DATABASE_URL) {
   throw new Error("Defina DATABASE_URL no .env (veja .env.example).");
 }
 
+// TLS com o certificado VALIDADO. Sem TLS, a senha do banco e os dados
+// trafegam em texto puro. O certificado do Supabase é assinado por uma
+// autoridade própria (não reconhecida pelo Node), então guardamos a raiz
+// dela no repositório: é um certificado público, não um segredo.
+// Baixe em: Supabase > Project Settings > Database > SSL Configuration.
+const CERTIFICADO = fileURLToPath(new URL("../db/supabase-ca.crt", import.meta.url));
+if (!existsSync(CERTIFICADO)) {
+  throw new Error(
+    "Falta db/supabase-ca.crt. Baixe em Supabase > Project Settings > Database > SSL Configuration > Download certificate.",
+  );
+}
+
+// Se a URL trouxer ?sslmode=..., o pg usaria essa opção no lugar da nossa.
+// Tiramos para valer sempre a configuração abaixo.
+const url = new URL(DATABASE_URL);
+url.searchParams.delete("sslmode");
+
 export const pool = new pg.Pool({
-  connectionString: DATABASE_URL,
+  connectionString: url.toString(),
+  ssl: {
+    ca: readFileSync(CERTIFICADO, "utf8"),
+    rejectUnauthorized: true, // recusa certificado inválido ou de outro servidor
+  },
   max: 5, // o plano gratuito do Supabase limita o número de conexões
 });
 
