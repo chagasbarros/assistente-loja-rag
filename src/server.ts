@@ -4,9 +4,12 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
+import fastifyCookie from "@fastify/cookie";
 import { z, ZodError } from "zod";
 import { ask } from "./rag.js";
 import { ModelError } from "./retry.js";
+import { ErroHttp } from "./erros.js";
+import { rotasAuth } from "./rotas/auth.js";
 
 const app = Fastify({ logger: true }); // o Fastify loga método, URL e status, nunca o corpo
 
@@ -21,6 +24,13 @@ if (existsSync(WEB_DIST)) {
   await app.register(fastifyStatic, { root: WEB_DIST });
   app.log.info("servindo o frontend de web/dist");
 }
+
+// Cookies (sessão do login). Registrado antes das rotas que leem request.cookies.
+await app.register(fastifyCookie);
+
+// Login por código. Chamado direto (sem app.register) para o exigirLogin e o
+// request.usuario valerem em todas as rotas, inclusive as das próximas fases.
+await rotasAuth(app);
 
 const PerguntaSchema = z.object({
   pergunta: z.string().trim().min(3).max(500),
@@ -44,6 +54,11 @@ app.post("/perguntar", async (request) => {
 // internos; o log guarda só nome, status e mensagem (sem o erro original,
 // que pode conter dados da requisição).
 app.setErrorHandler((error: unknown, request, reply) => {
+  // Erros "esperados" das rotas: a mensagem já foi escrita para o usuário.
+  if (error instanceof ErroHttp) {
+    return reply.code(error.status).send({ erro: error.message });
+  }
+
   if (error instanceof ZodError) {
     return reply.code(400).send({ erro: "Envie { pergunta } com 3 a 500 caracteres." });
   }
