@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Assistente da Loja: atendimento que responde com as regras da sua loja</title>
+    <title>Assistente da Loja: as regras da sua loja na ponta da língua da equipe</title>
     <meta
       name="description"
-      content="Envie as políticas da sua loja e tenha um assistente que responde clientes só com base nelas, citando a fonte. Comece grátis."
+      content="Sua equipe de atendimento pergunta e recebe em segundos a resposta baseada nas políticas da sua loja, com a fonte citada. Sem inventar. Comece grátis."
     />
   </head>
   <body class="pagina-landing">
@@ -14,7 +14,8 @@
       <div class="container nav-interno">
         <a href="/" class="marca">Assistente da Loja</a>
         <nav aria-label="Seções da página" class="nav-links">
-          <a href="#como-funciona">Como funciona</a>
+          <a href="#para-quem">Para quem é</a>
+          <a href="#exemplos">Exemplos de uso</a>
           <a href="#experimente">Experimente</a>
           <a href="#planos">Planos</a>
         </nav>
@@ -23,78 +24,266 @@
       </div>
     </header>
 
+    <!--
+      Roteiro da página: promessa -> dor -> para quem é -> como funciona ->
+      exemplos de uso -> por que confiar -> demonstração -> planos -> dúvidas -> chamada final.
+      Posicionamento: ferramenta da EQUIPE de atendimento (o chat no site da loja,
+      que fala direto com o cliente, ainda é o plano Pro "em breve").
+    -->
     <main>
       <section class="hero">
         <div class="container hero-interno">
           <div>
-            <p class="selo">Atendimento com IA para lojas online</p>
-            <h1>Seu atendimento responde sozinho, só com as regras da sua loja.</h1>
+            <p class="selo">IA para equipes de atendimento de lojas online</p>
+            <h1>As regras da sua loja na ponta da língua de toda a equipe.</h1>
             <p class="hero-texto">
-              Envie suas políticas de troca, frete e garantia. O assistente responde as dúvidas dos clientes
-              com base nesses documentos, cita a fonte e avisa quando a resposta não está lá, em vez de inventar.
+              Envie as políticas de troca, frete e garantia, o FAQ e o histórico de atendimentos. Sua equipe pergunta do
+              jeito que o cliente perguntou e recebe em segundos a resposta baseada nas regras da loja, com a fonte para
+              conferir. Se a informação não estiver nos documentos, o assistente avisa em vez de inventar.
             </p>
             <div class="hero-acoes">
               <a href="/entrar.html" class="botao botao-primario botao-grande">Começar grátis</a>
-              <a href="#experimente" class="botao botao-secundario botao-grande">Ver a demonstração</a>
+              <a href="#experimente" class="botao botao-secundario botao-grande">Testar a demonstração</a>
             </div>
-            <p class="nota">Sem cartão de crédito. Entre só com o seu e-mail.</p>
+            <p class="nota">Sem cartão de crédito, sem senha e sem instalar nada.</p>
           </div>
 
-          <!-- Exemplo ilustrativo de conversa (texto fixo, não é chamada à API). -->
+          <!-- Exemplo ilustrativo (texto fixo, não é chamada à API). As respostas são
+               as que a demo deu para estas mesmas perguntas. Cada texto fica numa
+               linha só: ".msg p" usa white-space: pre-wrap e mostraria as quebras. -->
           <div class="hero-previa" aria-hidden="true">
-            <div class="msg usuario"><p>Comprei há 20 dias. Ainda posso trocar?</p></div>
+            <p class="previa-legenda">Exemplo da loja de demonstração</p>
+            <div class="msg usuario"><p>Posso aceitar a devolução de uma camiseta personalizada?</p></div>
             <div class="msg assistente">
-              <p>Sim. A troca pode ser solicitada em até 30 dias corridos após o recebimento.</p>
-              <p class="fontes">Fonte: politica-troca.md</p>
+              <p>Não. Produtos personalizados não podem ser trocados nem devolvidos por arrependimento, exceto em caso de defeito.</p>
+              <p class="fontes">Fonte: politica-troca.md, tickets.json</p>
             </div>
-            <div class="msg usuario"><p>Vocês têm loja física?</p></div>
+            <div class="msg usuario"><p>A loja aceita gift card?</p></div>
             <div class="msg assistente"><p>Não encontrei essa informação nos documentos da loja.</p></div>
           </div>
         </div>
       </section>
 
-      <section id="como-funciona" class="secao">
+      <section id="problema" class="secao secao-alternada">
         <div class="container">
-          <h2>Como funciona</h2>
+          <div class="secao-cabecalho">
+            <h2>Sua equipe perde tempo procurando respostas que a loja já tem</h2>
+            <p>As regras existem. O difícil é encontrá-las no meio do atendimento, com o cliente esperando do outro lado.</p>
+          </div>
+          <div class="grade grade-4">
+            <div class="cartao">
+              <h3>Regras espalhadas</h3>
+              <p>
+                A troca está num PDF, o frete numa planilha e as exceções perdidas no grupo de mensagens. Achar a regra
+                demora mais do que responder.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Gestor virou central de dúvidas</h3>
+              <p>
+                Na dúvida, todo mundo pergunta para quem sabe. O dono ou o supervisor passa o dia interrompido, e o
+                trabalho dele fica para depois.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Cada atendente responde de um jeito</h3>
+              <p>
+                Um aceita a troca fora do prazo, outro recusa. O cliente percebe, reclama, e a loja paga por promessas que
+                não deveria ter feito.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Gente nova demora a engrenar</h3>
+              <p>
+                Decorar prazos, valores e exceções leva semanas. No pico de vendas, ninguém tem tempo para treinar quem
+                acabou de chegar.
+              </p>
+            </div>
+          </div>
+          <p class="frase-ponte">
+            E as IAs genéricas não resolvem: quando não sabem, respondem com confiança mesmo assim.
+            <strong>O Assistente da Loja responde só com o que está nos seus documentos.</strong>
+          </p>
+        </div>
+      </section>
+
+      <section id="para-quem" class="secao">
+        <div class="container">
+          <div class="secao-cabecalho">
+            <h2>Para quem é</h2>
+            <p>
+              Para lojas online pequenas e médias, em que poucas pessoas atendem muitos clientes e cada resposta precisa
+              seguir as regras da loja.
+            </p>
+          </div>
+          <div class="grade grade-2">
+            <div class="cartao">
+              <h3>Donos que ainda respondem tudo</h3>
+              <p>
+                Deixe de ser a central de dúvidas da equipe. O assistente responde com as suas regras, e você volta a cuidar
+                do que faz a loja crescer.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Equipes de atendimento e SAC</h3>
+              <p>
+                No chat, no e-mail ou no WhatsApp, a resposta sai rápida e igual para todos, porque a equipe inteira
+                consulta a mesma base de regras.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Lojas em crescimento ou com temporários</h3>
+              <p>
+                Contratou reforço para a Black Friday ou o Natal? Quem acabou de chegar atende com segurança desde o
+                primeiro dia.
+              </p>
+            </div>
+            <div class="cartao">
+              <h3>Vendas e pós-venda</h3>
+              <p>
+                Frete grátis, prazo de entrega, parcelamento e garantia confirmados na hora, sem travar a negociação nem o
+                pós-venda.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="como-funciona" class="secao secao-alternada">
+        <div class="container">
+          <div class="secao-cabecalho">
+            <h2>Como funciona</h2>
+            <p>Sem instalação, sem integração e sem treinamento.</p>
+          </div>
           <ol class="passos">
             <li class="cartao">
               <span class="passo-numero">1</span>
-              <h3>Envie seus documentos</h3>
-              <p>Políticas, FAQ e manuais em .md, .txt, .csv, .json ou .pdf. Sem formatar nada.</p>
+              <h3>Envie os documentos que você já tem</h3>
+              <p>
+                Políticas, FAQ, manuais e histórico de atendimentos em PDF, CSV, Markdown, TXT ou JSON. Sem reformatar
+                nada.
+              </p>
             </li>
             <li class="cartao">
               <span class="passo-numero">2</span>
-              <h3>O assistente aprende</h3>
-              <p>Os textos são divididos em trechos e indexados para busca. Leva alguns segundos por arquivo.</p>
+              <h3>O assistente aprende as regras</h3>
+              <p>
+                Cada arquivo é dividido em trechos e preparado para a busca em alguns segundos. CPF, e-mail e telefone são
+                mascarados no caminho.
+              </p>
             </li>
             <li class="cartao">
               <span class="passo-numero">3</span>
-              <h3>Pergunte como um cliente</h3>
-              <p>As respostas usam só os seus documentos e mostram de qual arquivo veio a informação.</p>
+              <h3>Sua equipe pergunta, ele responde</h3>
+              <p>
+                Digite a dúvida do cliente do jeito que ela chegou. A resposta vem em segundos, com a fonte citada para
+                conferir.
+              </p>
             </li>
           </ol>
         </div>
       </section>
 
-      <section class="secao secao-alternada">
+      <!-- As perguntas e respostas destes cartões foram testadas na demo:
+           dá para repetir todas na seção "Experimente". -->
+      <section id="exemplos" class="secao">
         <div class="container">
-          <h2>Por que usar</h2>
-          <div class="grade-beneficios">
+          <div class="secao-cabecalho">
+            <h2>Na prática: mais produtividade para toda a equipe</h2>
+            <p>Seis situações do dia a dia de uma loja online, com as regras da nossa loja de demonstração.</p>
+          </div>
+          <div class="grade grade-3">
+            <div class="cartao caso">
+              <span class="etiqueta">Atendimento</span>
+              <h3>Resposta certa com o cliente ainda online</h3>
+              <p>
+                “O tênis veio no número errado e já faz 12 dias. Ainda dá para trocar?” Em segundos, o atendente tem a
+                resposta: sim, a troca vale por até 30 dias corridos após o recebimento.
+              </p>
+              <p class="ganho">Sem abrir PDF e sem deixar o cliente esperando.</p>
+            </div>
+            <div class="cartao caso">
+              <span class="etiqueta">Novos atendentes</span>
+              <h3>Temporário produtivo no primeiro dia</h3>
+              <p>
+                “Posso aceitar a devolução de uma camiseta personalizada?” Em vez de chamar o supervisor, o novato pergunta
+                ao assistente: não, produto personalizado só é trocado em caso de defeito.
+              </p>
+              <p class="ganho">Menos treinamento e menos interrupções para quem já sabe.</p>
+            </div>
+            <div class="cartao caso">
+              <span class="etiqueta">Vendas</span>
+              <h3>Frete confirmado antes de fechar a venda</h3>
+              <p>
+                “Frete grátis para Recife é a partir de quanto?” O assistente identifica que Recife fica no Nordeste e
+                responde: pedidos acima de R$ 499,00.
+              </p>
+              <p class="ganho">O vendedor responde sem sair da conversa e fecha o pedido.</p>
+            </div>
+            <div class="cartao caso">
+              <span class="etiqueta">Pós-venda</span>
+              <h3>Decisões alinhadas à política</h3>
+              <p>
+                “O fone caiu no chão e parou de funcionar. A garantia cobre?” Não: danos por queda ou impacto ficam fora da
+                garantia.
+              </p>
+              <p class="ganho">O mesmo critério para todos e menos reembolsos indevidos.</p>
+            </div>
+            <div class="cartao caso">
+              <span class="etiqueta">Gestão</span>
+              <h3>Mudou a regra? A equipe inteira já sabe</h3>
+              <p>
+                Mudou o valor do frete grátis? Envie a versão nova da política e apague a antiga. Assim que o arquivo fica
+                pronto, as respostas seguem a regra atual.
+              </p>
+              <p class="ganho">Sem comunicado no grupo e sem retreinar ninguém.</p>
+            </div>
+            <div class="cartao caso">
+              <span class="etiqueta">Melhoria contínua</span>
+              <h3>Descubra o que falta documentar</h3>
+              <p>
+                “A loja aceita gift card?” Se a regra não existe, a resposta é “não encontrei”, e você sabe exatamente o
+                que escrever em seguida. As conversas ficam salvas para revisar.
+              </p>
+              <p class="ganho">Uma base de regras cada vez mais completa.</p>
+            </div>
+          </div>
+          <p class="secao-rodape">
+            <a href="#experimente">Faça essas perguntas na demonstração e veja as respostas ao vivo →</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="vantagens" class="secao secao-alternada">
+        <div class="container">
+          <div class="secao-cabecalho">
+            <h2>Por que confiar nas respostas</h2>
+            <p>Um assistente feito para seguir as regras da sua loja, não para improvisar.</p>
+          </div>
+          <div class="grade grade-3">
             <div class="cartao">
               <h3>Não inventa respostas</h3>
-              <p>Se a informação não está nos seus documentos, ele diz que não encontrou.</p>
+              <p>Responde só com o que está nos seus documentos. Se a informação não existe, ele diz que não encontrou.</p>
             </div>
             <div class="cartao">
               <h3>Mostra a fonte</h3>
-              <p>Cada resposta indica o arquivo usado, para você conferir em segundos.</p>
+              <p>Cada resposta indica de qual arquivo veio a informação. Conferir leva segundos.</p>
             </div>
             <div class="cartao">
-              <h3>Cuida de dados pessoais</h3>
-              <p>CPF, e-mail e telefone são mascarados antes de qualquer processamento.</p>
+              <h3>Usa o que você já tem</h3>
+              <p>PDF, planilha CSV, Markdown, TXT e JSON. Até o histórico de atendimentos vira fonte de consulta.</p>
             </div>
             <div class="cartao">
               <h3>Histórico salvo</h3>
-              <p>As conversas ficam guardadas na sua conta para você revisar depois.</p>
+              <p>As conversas ficam guardadas na sua conta para revisar quando quiser.</p>
+            </div>
+            <div class="cartao">
+              <h3>Dados pessoais mascarados</h3>
+              <p>CPF, e-mail e telefone são trocados por marcadores antes de chegar à IA e ao histórico.</p>
+            </div>
+            <div class="cartao">
+              <h3>Cada loja no seu espaço</h3>
+              <p>Seus documentos e conversas só aparecem na sua conta. Apagou um arquivo? Ele sai da base na hora.</p>
             </div>
           </div>
         </div>
@@ -102,11 +291,14 @@
 
       <section id="experimente" class="secao">
         <div class="container container-estreito">
-          <h2>Experimente agora</h2>
-          <p class="secao-texto">
-            Esta demonstração usa os documentos de uma <strong>loja fictícia</strong>. Pergunte sobre trocas,
-            frete, garantia, pagamento ou atendimento.
-          </p>
+          <div class="secao-cabecalho">
+            <h2>Experimente agora, sem cadastro</h2>
+            <p>
+              Esta demonstração usa os documentos de uma <strong>loja fictícia</strong>: troca, frete, garantia, FAQ e
+              histórico de atendimentos. Faça as perguntas que a sua equipe ouve todo dia. E pergunte sobre gift card: a
+              loja não tem essa regra, e o assistente vai dizer que não encontrou, em vez de inventar.
+            </p>
+          </div>
 
           <div class="chat chat-demo">
             <!-- aria-live: leitores de tela anunciam as respostas novas -->
@@ -115,8 +307,10 @@
                 <p>Olá! Faça uma pergunta ou escolha um exemplo:</p>
                 <div class="exemplos">
                   <button type="button" class="exemplo">Em quantos dias posso trocar um produto?</button>
-                  <button type="button" class="exemplo">Qual o prazo de entrega para o Nordeste?</button>
-                  <button type="button" class="exemplo">Vocês vendem gift card?</button>
+                  <button type="button" class="exemplo">Posso aceitar a devolução de uma camiseta personalizada?</button>
+                  <button type="button" class="exemplo">Frete grátis para Recife é a partir de quanto?</button>
+                  <button type="button" class="exemplo">O fone caiu no chão e parou de funcionar. A garantia cobre?</button>
+                  <button type="button" class="exemplo">A loja aceita gift card?</button>
                 </div>
               </div>
             </div>
@@ -136,30 +330,101 @@
 
       <section id="planos" class="secao secao-alternada">
         <div class="container">
-          <h2>Planos</h2>
+          <div class="secao-cabecalho">
+            <h2>Planos</h2>
+            <p>Comece grátis hoje e coloque a sua equipe para responder com mais rapidez e segurança.</p>
+          </div>
           <div class="grade-planos">
             <div class="cartao plano plano-destaque">
               <h3>Grátis</h3>
               <p class="plano-preco">R$ 0</p>
+              <p>Tudo o que a sua equipe precisa para consultar as regras da loja.</p>
               <ul>
                 <li>Até 20 documentos (10 MB no total)</li>
-                <li>Arquivos de até 2 MB: .md, .txt, .csv, .json e .pdf</li>
-                <li>Perguntas com fonte citada</li>
+                <li>Arquivos de até 2 MB: PDF, CSV, Markdown, TXT e JSON</li>
+                <li>Respostas com a fonte citada</li>
                 <li>Histórico de conversas</li>
+                <li>Mascaramento de CPF, e-mail e telefone</li>
               </ul>
               <a href="/entrar.html" class="botao botao-primario">Começar grátis</a>
             </div>
             <div class="cartao plano">
               <h3>Pro</h3>
               <p class="plano-preco">Em breve</p>
+              <p>Para atender o cliente direto no site, com as mesmas regras.</p>
               <ul>
+                <li>Chat no site da sua loja, com supervisão da sua equipe</li>
                 <li>Mais documentos e arquivos maiores</li>
-                <li>Chat para colocar no site da sua loja</li>
                 <li>E-mails com o domínio da sua loja</li>
               </ul>
               <button type="button" class="botao botao-secundario" disabled>Em breve</button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Dúvidas que travam a compra, respondidas sem prometer o que o produto ainda não faz. -->
+      <section id="duvidas" class="secao">
+        <div class="container container-estreito">
+          <h2>Perguntas frequentes</h2>
+          <div class="faq">
+            <details class="cartao">
+              <summary>Preciso instalar algo ou integrar com o meu sistema?</summary>
+              <p>Não. Tudo funciona no navegador: você entra com o e-mail, envia os arquivos e já pode perguntar.</p>
+            </details>
+            <details class="cartao">
+              <summary>O assistente responde direto para o meu cliente?</summary>
+              <p>
+                Ainda não. Hoje ele é a ferramenta da sua equipe: o atendente consulta e responde o cliente no canal de
+                sempre, seja chat, e-mail ou WhatsApp. O chat no site da loja, com supervisão da sua equipe, está previsto
+                no plano Pro.
+              </p>
+            </details>
+            <details class="cartao">
+              <summary>Minha equipe pode usar a mesma conta?</summary>
+              <p>
+                Sim. A conta é ligada a um e-mail: use o do atendimento, que a equipe já acessa (por exemplo,
+                atendimento@sualoja.com.br). Cada pessoa entra com o código enviado para esse e-mail, e o acesso fica ativo
+                por 30 dias no navegador dela.
+              </p>
+            </details>
+            <details class="cartao">
+              <summary>Quais arquivos posso enviar?</summary>
+              <p>
+                PDF, CSV, Markdown (.md), TXT e JSON, com até 2 MB cada, até 20 arquivos e 10 MB por conta. PDF escaneado
+                (só imagem) ainda não é lido.
+              </p>
+            </details>
+            <details class="cartao">
+              <summary>E se a resposta não estiver nos documentos?</summary>
+              <p>
+                O assistente responde “Não encontrei essa informação nos documentos da loja.” Assim a equipe não promete o
+                que a loja não oferece, e você descobre qual regra falta escrever.
+              </p>
+            </details>
+            <details class="cartao">
+              <summary>Posso enviar dados dos meus clientes?</summary>
+              <p>
+                Não. Esta é uma versão de demonstração: os textos são processados pela API do Gemini no plano gratuito, em
+                que o Google pode usar o conteúdo para melhorar seus produtos. CPF, e-mail e telefone são mascarados, mas
+                outros dados não. Envie só as regras e políticas da loja.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="secao secao-destaque">
+        <div class="container">
+          <div class="secao-cabecalho">
+            <h2>Sua equipe pode parar de procurar e começar a resolver</h2>
+            <p>Envie os documentos da sua loja e faça a primeira pergunta em poucos minutos.</p>
+          </div>
+          <div class="hero-acoes centralizado">
+            <a href="/entrar.html" class="botao botao-primario botao-grande">Começar grátis</a>
+            <a href="#experimente" class="botao botao-secundario botao-grande">Testar a demonstração</a>
+          </div>
+          <p class="nota centralizado">Sem cartão de crédito, sem senha e sem instalar nada.</p>
         </div>
       </section>
     </main>
