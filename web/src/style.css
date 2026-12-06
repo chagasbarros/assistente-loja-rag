@@ -396,6 +396,13 @@ textarea {
   border: 1px solid var(--borda);
   border-radius: 20px;
 }
+.previa-legenda {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--texto-suave);
+}
 
 .secao {
   padding: 64px 0;
@@ -412,8 +419,40 @@ textarea {
   color: var(--texto-suave);
   margin: 0 0 20px;
 }
-#experimente .secao-texto {
+
+/* Título da seção com um texto de apoio embaixo, os dois centralizados. */
+.secao-cabecalho {
+  max-width: 720px;
+  margin: 0 auto 32px;
   text-align: center;
+}
+.secao .secao-cabecalho h2 {
+  margin-bottom: 12px;
+}
+.secao-cabecalho p {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--texto-suave);
+}
+/* Frase que fecha uma seção e puxa para a próxima. */
+.frase-ponte {
+  max-width: 720px;
+  margin: 32px auto 0;
+  text-align: center;
+  font-size: 1.1rem;
+}
+.secao-rodape {
+  margin: 24px 0 0;
+  text-align: center;
+  font-weight: 600;
+}
+.centralizado {
+  justify-content: center;
+  text-align: center;
+}
+/* Chamada final, com fundo de destaque. */
+.secao-destaque {
+  background: var(--primaria-clara);
 }
 
 .passos {
@@ -436,10 +475,60 @@ textarea {
   margin-bottom: 12px;
 }
 
-.grade-beneficios {
+/* Grades de cartões. Em telas menores viram 2 colunas e depois 1. */
+.grade {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
+}
+.grade-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.grade-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.grade-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Exemplos de uso: área da loja, situação e o ganho para a equipe. */
+.caso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.caso h3 {
+  margin: 0;
+}
+.etiqueta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  /* primaria-escura tem mais contraste com o fundo do cartão nos dois temas */
+  color: var(--primaria-escura);
+}
+.cartao .ganho {
+  margin-top: auto; /* empurra o ganho para o pé do cartão: alinha os cartões da mesma linha */
+  padding-top: 4px;
+  font-weight: 600;
+  color: var(--sucesso);
+}
+.ganho::before {
+  content: "✓ ";
+}
+
+/* Perguntas frequentes com <details>: abre e fecha sem JavaScript. */
+.faq {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.faq details p {
+  margin-top: 10px;
 }
 
 .chat-demo {
@@ -767,11 +856,19 @@ textarea {
 /* ================= Telas menores ================= */
 
 @media (max-width: 900px) {
+  /* Com 4 links, o menu do topo não cabe abaixo de 900px. */
+  .nav-links {
+    display: none;
+  }
+  #nav-conta {
+    margin-left: auto;
+  }
   .hero-interno,
   .passos {
     grid-template-columns: 1fr;
   }
-  .grade-beneficios {
+  .grade-3,
+  .grade-4 {
     grid-template-columns: repeat(2, 1fr);
   }
   .hero-previa {
@@ -780,19 +877,15 @@ textarea {
 }
 
 @media (max-width: 720px) {
-  .nav-links {
-    display: none;
-  }
-  #nav-conta {
-    margin-left: auto;
-  }
   .hero {
     padding: 40px 0;
   }
   .secao {
     padding: 48px 0;
   }
-  .grade-beneficios,
+  .grade-2,
+  .grade-3,
+  .grade-4,
   .grade-planos {
     grid-template-columns: 1fr;
   }

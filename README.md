@@ -27,7 +27,7 @@ Projeto de estudo: código simples, sem ORM, sem banco vetorial e sem frameworks
 
 | Página | O que tem |
 | --- | --- |
-| `/` (landing) | Apresentação do produto, como funciona, planos e uma **demonstração ao vivo** com uma loja fictícia (sem login). |
+| `/` (landing) | Página de vendas: a dor que resolve, para quem é, como funciona, exemplos de uso para a equipe, planos, perguntas frequentes e uma **demonstração ao vivo** com uma loja fictícia (sem login). |
 | `/entrar.html` | Login sem senha: a pessoa digita o e-mail, recebe um código de 6 dígitos e confirma. A conta é criada no primeiro acesso. |
 | `/app.html` | Painel do lojista: envio de documentos com status de processamento, chat com os documentos da conta e histórico de conversas. |
 
