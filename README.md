@@ -1,6 +1,8 @@
-# Assistente da Loja
+# Consta
 
-Assistente de atendimento para lojas online. O lojista entra com o e-mail, envia os documentos da loja (política de troca, frete, garantia, FAQ…) e pergunta como um cliente perguntaria. As respostas usam **somente** esses documentos, citam o arquivo de onde vieram e, quando a informação não está lá, o assistente diz que não encontrou em vez de inventar.
+Assistente de atendimento para lojas online. O nome vem da regra principal: ele só responde o que **consta** nos documentos da loja.
+
+O lojista entra com o e-mail, envia os documentos da loja (política de troca, frete, garantia, FAQ…) e pergunta como um cliente perguntaria. As respostas usam **somente** esses documentos, citam o arquivo de onde vieram e, quando a informação não está lá, o assistente diz que não encontrou em vez de inventar.
 
 Por baixo, é uma API em Node.js/TypeScript com **RAG** (*Retrieval-Augmented Generation*): primeiro busca os trechos dos documentos mais parecidos com a pergunta e depois pede ao Gemini que responda só com base neles.
 
@@ -354,7 +356,7 @@ Um único *Web Service* roda a API e entrega as páginas (mesma origem: sem CORS
    | `DATABASE_URL` | a mesma string do Session pooler |
    | `CODIGO_SEGREDO` | um valor aleatório **diferente** do de desenvolvimento |
    | `RESEND_API_KEY` | sua chave do Resend (**obrigatória** em produção: sem ela ninguém consegue entrar) |
-   | `EMAIL_FROM` | remetente de um domínio verificado no Resend (ex.: `Assistente da Loja <nao-responda@mail.seudominio.com.br>`) |
+   | `EMAIL_FROM` | remetente de um domínio verificado no Resend (ex.: `Consta <nao-responda@mail.seudominio.com.br>`) |
    | `NODE_ENV` | `production` |
    | `NODE_VERSION` | `24` |
 

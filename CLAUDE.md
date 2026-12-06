@@ -1,4 +1,4 @@
-# Assistente de Políticas da Loja
+# Consta: assistente de políticas da loja
 
 API em Node/TypeScript que responde perguntas de clientes de uma loja fictícia usando **só** os documentos da loja. Os documentos ficam em um data lake em camadas, a busca é feita com RAG (embeddings + similaridade) e a resposta é gerada pela API do Gemini.
 

@@ -21,7 +21,7 @@ export async function enviarCodigo(email: string, codigo: string): Promise<void>
     to: [email],
     subject: `Seu código de acesso: ${codigo}`,
     text: [
-      `Seu código de acesso ao Assistente da Loja é ${codigo}.`,
+      `Seu código de acesso ao Consta é ${codigo}.`,
       "",
       "Ele vale por 10 minutos. Se você não pediu este código, ignore este e-mail.",
     ].join("\n"),
